@@ -16,7 +16,7 @@
                     {
                         <button type="button"
                                 class="segmented-option @(selectedType == type ? "active" : "")"
-                                @onclick="() => selectedType = type">
+                                @onclick="() => SelectType(type)">
                             @type
                         </button>
                     }
@@ -24,7 +24,7 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="fromAccount">@(selectedType == "Transfer" ? "From account" : "Account")</label>
-                    <select id="fromAccount" class="form-select" @bind="selectedAccountId">
+                    <select id="fromAccount" class="form-select" @bind="selectedAccountId" @bind:after="ClearMessages">
                         <option value="">Select account</option>
                         @foreach (var account in accounts)
                         {
@@ -41,7 +41,7 @@
                 {
                     <div class="mb-3">
                         <label class="form-label" for="toAccount">To account</label>
-                        <select id="toAccount" class="form-select" @bind="selectedToAccountId">
+                        <select id="toAccount" class="form-select" @bind="selectedToAccountId" @bind:after="ClearMessages">
                             <option value="">Select account</option>
                             @foreach (var account in accounts)
                             {
@@ -153,9 +153,21 @@
         }
     }
 
-    private async Task ExecuteTransaction()
+    private void SelectType(string type)
+    {
+        selectedType = type;
+        ClearMessages();
+    }
+
+    private void ClearMessages()
     {
         errorMessage = "";
+        successMessage = "";
+    }
+
+    private async Task ExecuteTransaction()
+    {
+        ClearMessages();
 
         if (string.IsNullOrEmpty(selectedAccountId))
         {
