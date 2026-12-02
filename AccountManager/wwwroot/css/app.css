@@ -154,3 +154,73 @@ h1 {
 .loading-progress-text:after {
     content: var(--blazor-load-percentage-text, "Loading");
 }
+
+/* ---------- Page layout ---------- */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+    margin-bottom: 0;
+}
+
+/* ---------- Cards and lists ---------- */
+.card-header {
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    padding: 1rem 1.25rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+.list-group-item {
+    border-color: var(--border);
+    padding: 1rem 1.25rem;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.account-name {
+    font-weight: 500;
+}
+
+.account-balance {
+    font-weight: 600;
+}
+
+/* ---------- Secondary button ---------- */
+.btn-outline-secondary {
+    color: var(--text);
+    background-color: var(--surface);
+    border-color: var(--border);
+    font-weight: 500;
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus {
+    color: var(--text);
+    background-color: var(--bg);
+    border-color: var(--border);
+}
