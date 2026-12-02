@@ -1,0 +1,36 @@
+@if (TotalPages > 1)
+{
+    <div class="pagination-bar">
+        <span class="small text-muted">Page @CurrentPage of @TotalPages</span>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm"
+                    disabled="@(CurrentPage == 1)"
+                    @onclick="() => ChangePage(CurrentPage - 1)">
+                Previous
+            </button>
+            <button class="btn btn-outline-secondary btn-sm"
+                    disabled="@(CurrentPage == TotalPages)"
+                    @onclick="() => ChangePage(CurrentPage + 1)">
+                Next
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int CurrentPage { get; set; }
+
+    [Parameter] public int TotalPages { get; set; }
+
+    [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+
+    private async Task ChangePage(int page)
+    {
+        if (page < 1 || page > TotalPages)
+        {
+            return;
+        }
+
+        await OnPageChanged.InvokeAsync(page);
+    }
+}

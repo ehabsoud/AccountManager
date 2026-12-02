@@ -58,7 +58,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var account in accounts)
+                    @foreach (var account in PagedAccounts)
                     {
                         <tr>
                             <td class="account-name">@account.Name</td>
@@ -70,10 +70,16 @@
                 </tbody>
             </table>
         </div>
+
+        <Pagination CurrentPage="currentPage" TotalPages="TotalPages" OnPageChanged="page => currentPage = page" />
     }
 </div>
 
 @code {
+    private const int PageSize = 10;
+
+    private int currentPage = 1;
+
     private string newAccountName = "";
 
     private string selectedType = "Savings";
@@ -83,6 +89,11 @@
     private string successMessage = "";
 
     private List<BankAccount> accounts = new List<BankAccount>();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(accounts.Count / (double)PageSize));
+
+    private IEnumerable<BankAccount> PagedAccounts =>
+        accounts.Skip((currentPage - 1) * PageSize).Take(PageSize);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -115,6 +126,7 @@
 
         await AccountService.CreateAccount(account);
         accounts = await AccountService.GetAccounts();
+        currentPage = TotalPages;
 
         successMessage = $"Account '{newAccountName}' successfully created!";
         newAccountName = "";
