@@ -13,7 +13,7 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label" for="account">Account</label>
-                <select id="account" class="form-select" @bind="selectedAccountId">
+                <select id="account" class="form-select" @bind="selectedAccountId" @bind:after="LoadTransactions">
                     <option value="">Select account</option>
                     @foreach (var account in accounts)
                     {
@@ -23,37 +23,34 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="startDate">From</label>
-                <input id="startDate" type="date" class="form-control" @bind="startDate" />
+                <input id="startDate" type="date" class="form-control" @bind="startDate" @bind:after="LoadTransactions" />
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="endDate">To</label>
-                <input id="endDate" type="date" class="form-control" @bind="endDate" />
+                <input id="endDate" type="date" class="form-control" @bind="endDate" @bind:after="LoadTransactions" />
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-label" for="type">Type</label>
-                <select id="type" class="form-select" @bind="selectedTransactionType">
+                <select id="type" class="form-select" @bind="selectedTransactionType" @bind:after="LoadTransactions">
                     <option value="">All types</option>
                     <option value="Deposit">Deposit</option>
                     <option value="Withdraw">Withdraw</option>
                     <option value="Transfer">Transfer</option>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-label" for="sortBy">Sort by</label>
-                <select id="sortBy" class="form-select" @bind="sortBy">
+                <select id="sortBy" class="form-select" @bind="sortBy" @bind:after="LoadTransactions">
                     <option value="date">Date</option>
                     <option value="amount">Amount</option>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-label" for="sortDirection">Order</label>
-                <select id="sortDirection" class="form-select" @bind="sortDirection">
+                <select id="sortDirection" class="form-select" @bind="sortDirection" @bind:after="LoadTransactions">
                     <option value="asc">Ascending</option>
                     <option value="desc">Descending</option>
                 </select>
-            </div>
-            <div class="col-md-3 d-flex align-items-end">
-                <button class="btn btn-primary w-100" @onclick="ApplyFilter">Search</button>
             </div>
         </div>
     </div>
@@ -102,20 +99,10 @@
 @code {
     private DateTime startDate = DateTime.Now.AddYears(-1);
     private DateTime endDate = DateTime.Now;
+    private string selectedAccountId = "";
     private string selectedTransactionType = "";
     private string sortBy = "date";
     private string sortDirection = "asc";
-
-    private string _selectedAccountId = "";
-    private string selectedAccountId
-    {
-        get => _selectedAccountId;
-        set
-        {
-            _selectedAccountId = value;
-            _ = LoadTransactions();
-        }
-    }
 
     private List<Transaction> transactions = new List<Transaction>();
 
@@ -144,40 +131,32 @@
 
     private async Task LoadTransactions()
     {
-        if (!string.IsNullOrEmpty(selectedAccountId))
-        {
-            var allTransactions = await AccountService.GetTransactionHistory(Guid.Parse(selectedAccountId));
-
-            var filtered = allTransactions
-                .Where(t => t.Date.Date >= startDate.Date && t.Date.Date <= endDate.Date);
-
-            if (!string.IsNullOrEmpty(selectedTransactionType))
-            {
-                filtered = filtered.Where(t => t.TransactionType.ToString() == selectedTransactionType);
-            }
-
-            if (sortBy == "date")
-                transactions = sortDirection == "asc"
-                    ? filtered.OrderBy(t => t.Date).ToList()
-                    : filtered.OrderByDescending(t => t.Date).ToList();
-            else
-                transactions = sortDirection == "asc"
-                    ? filtered.OrderBy(t => t.Amount).ToList()
-                    : filtered.OrderByDescending(t => t.Amount).ToList();
-        }
-        else
+        if (string.IsNullOrEmpty(selectedAccountId))
         {
             transactions = new List<Transaction>();
+            return;
         }
-        StateHasChanged();
-    }
 
-    private void ApplyFilter()
-    {
-        if (startDate > endDate)
+        var from = startDate.Date <= endDate.Date ? startDate.Date : endDate.Date;
+        var to = startDate.Date <= endDate.Date ? endDate.Date : startDate.Date;
+
+        var allTransactions = await AccountService.GetTransactionHistory(Guid.Parse(selectedAccountId));
+
+        var filtered = allTransactions
+            .Where(t => t.Date.Date >= from && t.Date.Date <= to);
+
+        if (!string.IsNullOrEmpty(selectedTransactionType))
         {
-            (startDate, endDate) = (endDate, startDate);
+            filtered = filtered.Where(t => t.TransactionType.ToString() == selectedTransactionType);
         }
-        _ = LoadTransactions();
+
+        if (sortBy == "date")
+            transactions = sortDirection == "asc"
+                ? filtered.OrderBy(t => t.Date).ToList()
+                : filtered.OrderByDescending(t => t.Date).ToList();
+        else
+            transactions = sortDirection == "asc"
+                ? filtered.OrderBy(t => t.Amount).ToList()
+                : filtered.OrderByDescending(t => t.Amount).ToList();
     }
 }
