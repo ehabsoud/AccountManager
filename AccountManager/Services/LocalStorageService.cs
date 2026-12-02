@@ -26,6 +26,6 @@ public class LocalStorageService : IStorageService
             Console.WriteLine("No accounts found");
             return new List<BankAccount>();
         }
-        return System.Text.Json.JsonSerializer.Deserialize<List<BankAccount>>(json);
+        return System.Text.Json.JsonSerializer.Deserialize<List<BankAccount>>(json) ?? new List<BankAccount>();
     }
 }

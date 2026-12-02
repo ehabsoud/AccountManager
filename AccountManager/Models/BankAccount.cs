@@ -5,7 +5,7 @@ namespace AccountManager.Models;
 public class BankAccount
 {
     public Guid Id { get; set; }
-    public string Name { get; set; }
+    public string Name { get; set; } = "";
     public decimal Balance { get; set; }
     public CurrencyType CurrencyType { get; set; }
     public AccountType AccountType { get; set; }
