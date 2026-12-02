@@ -25,9 +25,16 @@ public class AccountService : IAccountService
     
     public async Task CreateAccount(BankAccount account)
     {
+        if (string.IsNullOrWhiteSpace(account.Name))
+        {
+            throw new ArgumentException("Account name can not be empty.");
+        }
+
+        account.Name = account.Name.Trim();
+
         _accounts.Add(account);
         await _storageService.SaveAccounts(_accounts);
-        
+
         Console.WriteLine($"Account created: {account.Name} ({account.Id})");
     }
 
