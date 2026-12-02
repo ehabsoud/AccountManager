@@ -427,3 +427,7 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# IDE and OS files
+.idea/
+.DS_Store

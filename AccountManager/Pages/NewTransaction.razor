@@ -3,63 +3,145 @@
 
 <PageTitle>Transaction</PageTitle>
 
-<h1>New Transaction</h1>
+<div class="page-header">
+    <h1>New transaction</h1>
+</div>
 
-<select @bind="selectedType">
-    <option>Deposit</option>
-    <option>Withdraw</option>
-    <option>Transfer</option>
-</select>
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <div class="segmented mb-4" role="group" aria-label="Transaction type">
+                    @foreach (var type in transactionTypes)
+                    {
+                        <button type="button"
+                                class="segmented-option @(selectedType == type ? "active" : "")"
+                                @onclick="() => selectedType = type">
+                            @type
+                        </button>
+                    }
+                </div>
 
-<p>From account</p>
-<select @bind="selectedAccountId">
-    <option value="">Select account</option>
-    @foreach (var account in accounts)
-    {
-        <option value="@account.Id">@account.Name</option>
-    }
-</select>
+                <div class="mb-3">
+                    <label class="form-label" for="fromAccount">@(selectedType == "Transfer" ? "From account" : "Account")</label>
+                    <select id="fromAccount" class="form-select" @bind="selectedAccountId">
+                        <option value="">Select account</option>
+                        @foreach (var account in accounts)
+                        {
+                            <option value="@account.Id">@account.Name</option>
+                        }
+                    </select>
+                    @if (SelectedAccount is not null)
+                    {
+                        <div class="form-text">Available: @SelectedAccount.Balance.ToString("N2") SEK</div>
+                    }
+                </div>
 
-@if (selectedType == "Transfer")
-{
-    <p>To account</p>
-    <select @bind="selectedToAccountId">
-        <option value="">Select account</option>
-        @foreach (var account in accounts)
-        {
-            <option value="@account.Id">@account.Name</option>
-        }
-    </select>
-}
+                @if (selectedType == "Transfer")
+                {
+                    <div class="mb-3">
+                        <label class="form-label" for="toAccount">To account</label>
+                        <select id="toAccount" class="form-select" @bind="selectedToAccountId">
+                            <option value="">Select account</option>
+                            @foreach (var account in accounts)
+                            {
+                                <option value="@account.Id">@account.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
 
-@if (!string.IsNullOrWhiteSpace(errorMessage))
-{
-    <p style="color: red;">@errorMessage</p>
-}
+                <div class="mb-4">
+                    <label class="form-label" for="amount">Amount</label>
+                    <div class="input-group">
+                        <input id="amount" type="number" class="form-control" @bind="amount" min="0" step="0.01" />
+                        <span class="input-group-text">SEK</span>
+                    </div>
+                </div>
 
-@if (!string.IsNullOrWhiteSpace(successMessage))
-{
-    <p style="color: green;">@successMessage</p>
-}
+                <button class="btn btn-primary w-100" @onclick="ExecuteTransaction">Execute @selectedType.ToLower()</button>
 
-<p>Amount (SEK)</p>
-<input type="number" @bind="amount" />
-<button @onclick="ExecuteTransaction">Execute Transaction</button>
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="alert alert-danger mt-3 mb-0">@errorMessage</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(successMessage))
+                {
+                    <div class="alert alert-success mt-3 mb-0">@successMessage</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 mt-4 mt-lg-0">
+        <div class="card">
+            <div class="card-header">Account activity</div>
+            @if (SelectedAccount is null)
+            {
+                <div class="card-body text-muted">Select an account to see its balance and recent transactions.</div>
+            }
+            else
+            {
+                <div class="card-body border-bottom">
+                    <div class="stat-label">@SelectedAccount.Name</div>
+                    <div class="stat-value">@SelectedAccount.Balance.ToString("N2") SEK</div>
+                </div>
+
+                @if (RecentTransactions.Count == 0)
+                {
+                    <div class="card-body text-muted">No transactions yet.</div>
+                }
+                else
+                {
+                    <div class="list-section-header">
+                        <span class="stat-label mb-0">Last 5 transactions</span>
+                        <a href="history" class="small">View all</a>
+                    </div>
+
+                    <ul class="list-group list-group-flush">
+                        @foreach (var transaction in RecentTransactions)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="account-name">@transaction.TransactionType</div>
+                                    <div class="small text-muted">@transaction.Date.ToString("yyyy-MM-dd HH:mm")</div>
+                                </div>
+                                <div class="amount account-balance">@transaction.Amount.ToString("N2") SEK</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </div>
+    </div>
+</div>
 
 @code {
+    private readonly string[] transactionTypes = { "Deposit", "Withdraw", "Transfer" };
+
     private string selectedType = "Deposit";
 
     private string selectedAccountId = "";
-    
+
     private string selectedToAccountId = "";
 
     private string errorMessage = "";
-    
+
     private string successMessage = "";
 
     private decimal amount;
 
     private List<BankAccount> accounts = new List<BankAccount>();
+
+    private BankAccount? SelectedAccount =>
+        accounts.FirstOrDefault(a => a.Id.ToString() == selectedAccountId);
+
+    private List<Transaction> RecentTransactions =>
+        SelectedAccount?.TransactionHistory
+            .OrderByDescending(t => t.Date)
+            .Take(5)
+            .ToList() ?? new List<Transaction>();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -86,13 +168,13 @@
             errorMessage = "Please select a destination account.";
             return;
         }
-        
+
         if (selectedType == "Transfer" && selectedAccountId == selectedToAccountId)
         {
             errorMessage = "Cannot transfer to the same account.";
             return;
         }
-        
+
         if (amount <= 0)
         {
             errorMessage = "Amount must be greater than 0.";

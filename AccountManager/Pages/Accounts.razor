@@ -3,47 +3,75 @@
 
 <PageTitle>Accounts</PageTitle>
 
-<h1>Accounts</h1>
+<div class="page-header">
+    <h1>Accounts</h1>
+</div>
 
-<input type="text" @bind="newAccountName" placeholder="Account Name"/>
+<div class="card mb-4">
+    <div class="card-header">Create account</div>
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="accountName">Account name</label>
+                <input id="accountName" class="form-control" @bind="newAccountName" placeholder="e.g. Travel savings" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="accountType">Type</label>
+                <select id="accountType" class="form-select" @bind="selectedType">
+                    <option>Savings</option>
+                    <option>Checking</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" @onclick="CreateAccount">Create account</button>
+            </div>
+        </div>
 
-<select @bind="selectedType">
-    <option>Savings</option>
-    <option>Checking</option>
-</select>
-
-@if (!string.IsNullOrWhiteSpace(errorMessage))
-{
-    <p style="color: red;">@errorMessage</p>
-}
-
-@if (!string.IsNullOrWhiteSpace(successMessage))
-{
-    <p style="color: green;">@successMessage</p>
-}
-<button @onclick="CreateAccount">Create Account</button>
-
-<table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Balance</th>
-            <th>Last Updated</th>
-            <th>Account Type</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach(var account in accounts)
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
         {
-            <tr>
-                <td>@account.Name</td>
-                <td>@account.Balance @account.CurrencyType</td>
-                <td>@account.LastUpdate</td>
-                <td>@account.AccountType</td>
-            </tr>
+            <div class="alert alert-danger mt-3 mb-0">@errorMessage</div>
         }
-    </tbody>
-</table>
+
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="alert alert-success mt-3 mb-0">@successMessage</div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">All accounts</div>
+    @if (accounts.Count == 0)
+    {
+        <div class="card-body text-muted">No accounts yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Last updated</th>
+                        <th class="amount">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in accounts)
+                    {
+                        <tr>
+                            <td class="account-name">@account.Name</td>
+                            <td><span class="badge-type">@account.AccountType</span></td>
+                            <td class="text-muted">@account.LastUpdate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="amount account-balance">@account.Balance.ToString("N2") @account.CurrencyType</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
 
 @code {
     private string newAccountName = "";
@@ -53,7 +81,7 @@
     private string errorMessage = "";
 
     private string successMessage = "";
-    
+
     private List<BankAccount> accounts = new List<BankAccount>();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -70,13 +98,13 @@
     {
         errorMessage = "";
         successMessage = "";
-        
+
         if (string.IsNullOrWhiteSpace(newAccountName))
         {
             errorMessage = "Account name can not be empty.";
             return;
         }
-        
+
         var account = new BankAccount()
         {
             Id = Guid.NewGuid(),
