@@ -2,6 +2,8 @@
 
 A personal finance app built with Blazor WebAssembly, where you can create bank accounts, make deposits, withdrawals and transfers, and browse your transaction history.
 
+![AccountManager overview](docs/overview.png)
+
 ## Background
 
 This project is a rewrite of the first bank app I built at the start of my .NET developer program at Newton Yrkeshögskola. About eight months later I went back to the same assignment to see how much I had learned, and rebuilt it from scratch with a cleaner structure: separated models, an interface-based service layer, dependency injection and persistent storage.
