@@ -276,3 +276,75 @@ h1 {
     background-color: var(--brand-soft);
     color: var(--brand);
 }
+
+/* ---------- Segmented control ---------- */
+.segmented {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.segmented-option {
+    flex: 1;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.segmented-option:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.segmented-option.active {
+    background-color: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+}
+
+/* ---------- Input groups ---------- */
+.input-group-text {
+    background-color: var(--bg);
+    border-color: var(--border);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.form-text {
+    color: var(--text-muted);
+}
+
+/* ---------- Number inputs without arrows ---------- */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* ---------- List section header ---------- */
+.list-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.list-section-header a {
+    color: var(--brand);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.list-section-header a:hover {
+    text-decoration: underline;
+}
