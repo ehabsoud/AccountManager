@@ -79,7 +79,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var transaction in transactions)
+                    @foreach (var transaction in PagedTransactions)
                     {
                         <tr>
                             <td class="text-muted">@transaction.Date.ToString("yyyy-MM-dd HH:mm")</td>
@@ -93,10 +93,16 @@
                 </tbody>
             </table>
         </div>
+
+        <Pagination CurrentPage="currentPage" TotalPages="TotalPages" OnPageChanged="page => currentPage = page" />
     }
 </div>
 
 @code {
+    private const int PageSize = 10;
+
+    private int currentPage = 1;
+
     private DateTime startDate = DateTime.Now.AddYears(-1);
     private DateTime endDate = DateTime.Now;
     private string selectedAccountId = "";
@@ -107,6 +113,11 @@
     private List<Transaction> transactions = new List<Transaction>();
 
     private List<BankAccount> accounts = new List<BankAccount>();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(transactions.Count / (double)PageSize));
+
+    private IEnumerable<Transaction> PagedTransactions =>
+        transactions.Skip((currentPage - 1) * PageSize).Take(PageSize);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -131,6 +142,8 @@
 
     private async Task LoadTransactions()
     {
+        currentPage = 1;
+
         if (string.IsNullOrEmpty(selectedAccountId))
         {
             transactions = new List<Transaction>();
