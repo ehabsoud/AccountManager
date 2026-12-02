@@ -348,3 +348,8 @@ input[type="number"] {
 .list-section-header a:hover {
     text-decoration: underline;
 }
+
+/* ---------- Transaction amounts ---------- */
+.amount-positive {
+    color: var(--success);
+}

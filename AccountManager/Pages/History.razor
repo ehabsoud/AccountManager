@@ -3,58 +3,101 @@
 
 <PageTitle>History</PageTitle>
 
-<h1>History</h1>
-<select @bind="selectedAccountId">
-    <option value="">Select account</option>
-    @foreach (var account in accounts)
+<div class="page-header">
+    <h1>History</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Filters</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="account">Account</label>
+                <select id="account" class="form-select" @bind="selectedAccountId">
+                    <option value="">Select account</option>
+                    @foreach (var account in accounts)
+                    {
+                        <option value="@account.Id">@account.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="startDate">From</label>
+                <input id="startDate" type="date" class="form-control" @bind="startDate" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="endDate">To</label>
+                <input id="endDate" type="date" class="form-control" @bind="endDate" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="type">Type</label>
+                <select id="type" class="form-select" @bind="selectedTransactionType">
+                    <option value="">All types</option>
+                    <option value="Deposit">Deposit</option>
+                    <option value="Withdraw">Withdraw</option>
+                    <option value="Transfer">Transfer</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="sortBy">Sort by</label>
+                <select id="sortBy" class="form-select" @bind="sortBy">
+                    <option value="date">Date</option>
+                    <option value="amount">Amount</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="sortDirection">Order</label>
+                <select id="sortDirection" class="form-select" @bind="sortDirection">
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-primary w-100" @onclick="ApplyFilter">Search</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Transactions</div>
+    @if (string.IsNullOrEmpty(selectedAccountId))
     {
-        <option value="@account.Id">@account.Name</option>
+        <div class="card-body text-muted">Select an account to see its transactions.</div>
     }
-</select>
-
-<input type="date" @bind="startDate" />
-<input type="date" @bind="endDate" />
-
-<select @bind="selectedTransactionType">
-    <option value="">All types</option>
-    <option value="Deposit">Deposit</option>
-    <option value="Withdraw">Withdraw</option>
-    <option value="Transfer">Transfer</option>
-</select>
-
-<select @bind="sortBy">
-    <option value="date">Date</option>
-    <option value="amount">Amount</option>
-</select>
-
-<select @bind="sortDirection">
-    <option value="asc">Ascending</option>
-    <option value="desc">Descending</option>
-</select>
-
-<button @onclick="ApplyFilter">Search</button>
-
-<table>
-    <thead>
-    <tr>
-        <th>Date</th>
-        <th>Transaction Type</th>
-        <th>Amount</th>
-        <th>Balance After</th>
-    </tr>
-    </thead>
-    <tbody>
-    @foreach (var transaction in transactions)
+    else if (transactions.Count == 0)
     {
-        <tr>
-            <td>@transaction.Date</td>
-            <td>@transaction.TransactionType</td>
-            <td>@transaction.Amount SEK</td>
-            <td>@transaction.BalanceAfter SEK</td>
-        </tr>
+        <div class="card-body text-muted">No transactions match your filters.</div>
     }
-    </tbody>
-</table>
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th class="amount">Amount</th>
+                        <th class="amount">Balance after</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var transaction in transactions)
+                    {
+                        <tr>
+                            <td class="text-muted">@transaction.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><span class="badge-type">@transaction.TransactionType</span></td>
+                            <td class="amount account-balance @(IsOutgoing(transaction) ? "" : "amount-positive")">
+                                @(IsOutgoing(transaction) ? "−" : "+")@transaction.Amount.ToString("N2") SEK
+                            </td>
+                            <td class="amount">@transaction.BalanceAfter.ToString("N2") SEK</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
 
 @code {
     private DateTime startDate = DateTime.Now.AddYears(-1);
@@ -62,7 +105,7 @@
     private string selectedTransactionType = "";
     private string sortBy = "date";
     private string sortDirection = "asc";
-    
+
     private string _selectedAccountId = "";
     private string selectedAccountId
     {
@@ -73,7 +116,7 @@
             _ = LoadTransactions();
         }
     }
-    
+
     private List<Transaction> transactions = new List<Transaction>();
 
     private List<BankAccount> accounts = new List<BankAccount>();
@@ -86,6 +129,17 @@
             accounts = await AccountService.GetAccounts();
             StateHasChanged();
         }
+    }
+
+    private bool IsOutgoing(Transaction transaction)
+    {
+        if (transaction.TransactionType == TransactionType.Withdraw)
+        {
+            return true;
+        }
+
+        return transaction.TransactionType == TransactionType.Transfer
+               && transaction.FromAccount?.ToString() == selectedAccountId;
     }
 
     private async Task LoadTransactions()
